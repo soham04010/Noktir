@@ -1,0 +1,28 @@
+{
+  "name": "noktir-browser",
+  "version": "0.1.0",
+  "description": "Noktir — Zero-Trace, Self-Indexing Private Knowledge Browser",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc && node scripts/copy-assets.mjs",
+    "start": "npm run build && electron .",
+    "test:search": "npm run build && node dist/test-search.js",
+    "benchmark": "npm run build && node dist/benchmark.js"
+  },
+  "keywords": [
+    "browser",
+    "privacy",
+    "search-engine",
+    "bm25",
+    "electron"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "linkedom": "^0.18.9"
+  }
+}

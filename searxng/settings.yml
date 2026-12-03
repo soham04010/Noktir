@@ -1,0 +1,21 @@
+use_default_settings: true
+
+general:
+  instance_name: "Noktir Private Search"
+  enable_metrics: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "en"
+  formats:
+    - html
+    - json
+
+server:
+  secret_key: "noktir-local-private-search-change-me"
+  limiter: false
+  image_proxy: true
+
+ui:
+  static_use_hash: true

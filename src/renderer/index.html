@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noktir</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Authentic Frameless Browser Chrome (82px total height) -->
+  <header class="browser-chrome">
+    <!-- Row 1: Tab Strip (38px) -->
+    <div class="tab-bar">
+      <div class="app-mark" title="Noktir Browser">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </div>
+
+      <div id="tabs-container" class="tabs-strip"></div>
+
+      <div class="tab-new-group">
+        <button id="btn-new-vault" class="tab-add-btn" title="New Tab (Ctrl+T)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+        <button id="btn-new-ghost" class="tab-ghost-btn" title="New Ghost Tab — RAM Only (Ctrl+Shift+G)">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="window-controls">
+        <button id="win-min" class="win-btn" title="Minimize">
+          <svg viewBox="0 0 12 12" width="10" height="10"><rect x="1" y="5.5" width="10" height="1" fill="currentColor"/></svg>
+        </button>
+        <button id="win-max" class="win-btn" title="Maximize / Restore">
+          <svg viewBox="0 0 12 12" width="10" height="10"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button id="win-close" class="win-btn close" title="Close">
+          <svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2: Navigation Toolbar (44px) -->
+    <div class="nav-bar">
+      <div class="nav-btns">
+        <button id="btn-back" class="tool-btn" title="Back">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <button id="btn-forward" class="tool-btn" title="Forward">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+        <button id="btn-reload" class="tool-btn" title="Reload">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+        </button>
+        <button id="btn-home" class="tool-btn" title="New Tab / Search (Ctrl+K)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="omnibar-form" class="omnibar">
+        <span id="omnibar-lock" class="omnibar-lock" title="Privacy Firewall Active">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </span>
+        <input
+          id="omnibar-input"
+          type="text"
+          placeholder="Search privately or type a URL"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <span id="mode-chip" class="mode-chip hidden">GHOST</span>
+        <button id="btn-vault-star" type="button" class="omnibar-action" title="Save & Index Page in Local Vault">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </button>
+      </form>
+
+      <div class="toolbar-right">
+        <button id="shield-btn" class="tool-btn shield-btn" title="Noktir Privacy Shield">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span id="blocked-badge" class="shield-count hidden">0</span>
+        </button>
+        <button id="btn-open-graph" class="tool-btn" title="Topic Knowledge Graph">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+        </button>
+        <button id="btn-open-menu" class="tool-btn" title="Browser Settings & Tools">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clean Modern Browser New Tab & Unified Search Surface -->
+  <main id="newtab-page" class="newtab-page">
+    <div id="newtab-center" class="newtab-center">
+      <div class="ntp-brand">
+        <div class="ntp-logo">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Noktir</h1>
+          <span id="ntp-mode-subtitle" class="ntp-subtitle">Private Knowledge Browser</span>
+        </div>
+      </div>
+
+      <form id="ntp-search-form" class="ntp-search-bar">
+        <svg class="ntp-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          id="vault-search-input"
+          type="text"
+          placeholder='Search your Vault & the web privately (supports site: and "phrase")...'
+          autocomplete="off"
+        />
+        <button id="btn-clear-search" type="button" class="ntp-clear-btn hidden" title="Clear search">×</button>
+        <button type="submit" class="ntp-submit-btn" title="Search">→</button>
+      </form>
+
+      <!-- Speed Dial Tiles (Shown when search box is empty, like Chrome/Brave) -->
+      <section id="speed-dial-section" class="speed-dial-section">
+        <div class="speed-dial-grid" id="speed-dial-grid">
+          <button class="dial-tile" data-url="https://en.wikipedia.org/wiki/Search_engine">
+            <div class="dial-icon" style="color:#60a5fa">W</div>
+            <span>Wikipedia</span>
+          </button>
+          <button class="dial-tile" data-url="https://developer.mozilla.org/en-US/docs/Web/HTTP">
+            <div class="dial-icon" style="color:#34d399">M</div>
+            <span>MDN Docs</span>
+          </button>
+          <button class="dial-tile" data-url="https://github.com/searxng/searxng">
+            <div class="dial-icon" style="color:#e2e8f0">G</div>
+            <span>GitHub</span>
+          </button>
+          <button class="dial-tile" data-url="https://news.ycombinator.com">
+            <div class="dial-icon" style="color:#fb923c">Y</div>
+            <span>Hacker News</span>
+          </button>
+        </div>
+
+        <div id="recent-vault-strip" class="recent-vault-strip hidden">
+          <div class="strip-label">Recently Read in Vault</div>
+          <div id="recent-tiles" class="recent-tiles"></div>
+        </div>
+      </section>
+
+      <!-- Clean Search Results Surface (Appears when typing/searching) -->
+      <section id="search-results-surface" class="search-results-surface hidden">
+        <div class="search-columns">
+          <div class="search-col">
+            <div class="col-head">
+              <span id="results-heading">From Your Vault</span>
+              <span id="stat-latency" class="col-meta"></span>
+            </div>
+            <div id="results-list" class="results-stack"></div>
+          </div>
+
+          <div class="search-col">
+            <div class="col-head">
+              <span>Private Web (SearXNG)</span>
+              <span id="web-latency" class="col-meta"></span>
+            </div>
+            <div id="web-results-list" class="results-stack">
+              <div class="empty-note">Press <strong>Enter</strong> to fetch private web results alongside your Vault matches.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="ntp-footer">
+      <span><strong id="stat-blocked">0</strong> trackers blocked</span>
+      <span>•</span>
+      <span><strong id="stat-docs">0</strong> pages in Vault</span>
+      <span>•</span>
+      <span id="searxng-pill" class="footer-status offline">SearXNG Offline</span>
+      <span>•</span>
+      <span><kbd>Ctrl+T</kbd> Tab</span>
+      <span><kbd>Ctrl+Shift+G</kbd> Ghost</span>
+      <span><kbd>Ctrl+K</kbd> Search</span>
+    </footer>
+  </main>
+
+  <!-- Popover: Brave-style Privacy Shield -->
+  <aside id="shield-popover" class="popover-card hidden">
+    <div class="popover-head">
+      <div class="popover-title">🛡️ Noktir Privacy Shield</div>
+      <span id="shield-total-label" class="pill-ok">0 blocked</span>
+    </div>
+    <p class="popover-desc">Trackers, telemetry pixels, and URL tracking parameters are stripped before leaving your device.</p>
+    <div id="blocked-list" class="blocked-scroll">
+      <div class="empty-note">No trackers intercepted yet.</div>
+    </div>
+  </aside>
+
+  <!-- Popover: Browser Menu (⋮) -->
+  <aside id="menu-popover" class="popover-card menu-popover hidden">
+    <button id="menu-new-vault" class="menu-item">New Vault Tab <kbd>Ctrl+T</kbd></button>
+    <button id="menu-new-ghost" class="menu-item">New Ghost Tab (RAM-Only) <kbd>Ctrl+Shift+G</kbd></button>
+    <button id="menu-open-graph" class="menu-item">Topic Knowledge Graph</button>
+    <div class="menu-divider"></div>
+    <label class="menu-field">
+      <span>Web Search Engine</span>
+      <select id="provider-select">
+        <option value="searxng">Local SearXNG (:18080)</option>
+        <option value="duckduckgo">DuckDuckGo</option>
+      </select>
+    </label>
+    <label class="menu-field">
+      <span>Vault Ranking</span>
+      <select id="rank-mode-select">
+        <option value="hybrid">Hybrid (BM25 + Vector RRF)</option>
+        <option value="lexical">BM25 Lexical Only</option>
+      </select>
+    </label>
+    <div class="menu-divider"></div>
+    <button id="btn-clear-vault" class="menu-item danger">Clear Local Vault Index</button>
+  </aside>
+
+  <!-- Modal: Topic Knowledge Graph -->
+  <section id="graph-modal" class="overlay-modal hidden">
+    <div class="graph-modal-shell">
+      <div class="modal-bar">
+        <div>
+          <strong>Topic Knowledge Graph</strong>
+          <span class="col-meta">Pages linked by semantic cosine similarity &amp; shared concepts</span>
+        </div>
+        <button id="graph-close" class="tool-btn" title="Close (Esc)">×</button>
+      </div>
+      <div class="graph-body">
+        <div class="graph-canvas-wrap">
+          <canvas id="knowledge-canvas" width="820" height="480"></canvas>
+        </div>
+        <aside id="graph-inspector" class="graph-inspector">
+          <h3>Node Inspector</h3>
+          <p class="empty-note">Click any node in the graph to inspect its extracted keywords or read its offline snapshot.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: Offline Snapshot Reader -->
+  <section id="reader-modal" class="overlay-modal hidden">
+    <div class="reader-shell">
+      <div class="modal-bar">
+        <span class="reader-badge">OFFLINE VAULT SNAPSHOT</span>
+        <div class="reader-actions">
+          <button id="reader-open-live" class="mini-btn primary">Open Live URL</button>
+          <button id="reader-close" class="tool-btn" title="Close (Esc)">×</button>
+        </div>
+      </div>
+      <h1 id="reader-title" class="reader-title"></h1>
+      <div id="reader-meta" class="reader-meta"></div>
+      <article id="reader-body" class="reader-body"></article>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
