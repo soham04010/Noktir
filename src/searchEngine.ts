@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { Readability } from '@mozilla/readability';
 import { parseHTML } from 'linkedom';
+import { decryptVaultPayload, encryptVaultPayload } from './vaultCrypto';
 import { computeLocalEmbedding, cosineSimilarity } from './vectorEngine';
 
 export interface IndexedDocument {
@@ -194,6 +195,8 @@ export function extractReadableContent(
 export class NoktirSearchEngine {
   private readonly storagePath: string;
   private readonly autoSave: boolean;
+  private readonly masterKey?: Buffer;
+  private readonly legacyPlaintextPath?: string;
   private nextId = 1;
   private docs = new Map<number, IndexedDocument>();
   private urlToId = new Map<string, number>();
@@ -201,9 +204,14 @@ export class NoktirSearchEngine {
   private titlePostings = new Map<string, Set<number>>();
   private totalWords = 0;
 
-  constructor(storagePath: string, options?: { autoSave?: boolean }) {
+  constructor(
+    storagePath: string,
+    options?: { autoSave?: boolean; masterKey?: Buffer; legacyPlaintextPath?: string }
+  ) {
     this.storagePath = storagePath;
     this.autoSave = options?.autoSave ?? true;
+    this.masterKey = options?.masterKey;
+    this.legacyPlaintextPath = options?.legacyPlaintextPath;
     if (this.autoSave) {
       this.loadFromDisk();
     }
@@ -627,11 +635,29 @@ export class NoktirSearchEngine {
   }
 
   private loadFromDisk(): void {
-    if (!existsSync(this.storagePath)) return;
+    let rawJson: string | null = null;
+    let migratedFromLegacy = false;
+
+    if (existsSync(this.storagePath)) {
+      try {
+        const fileText = readFileSync(this.storagePath, 'utf-8');
+        rawJson = this.masterKey ? decryptVaultPayload(fileText, this.masterKey) : fileText;
+      } catch {
+        rawJson = null;
+      }
+    } else if (this.legacyPlaintextPath && existsSync(this.legacyPlaintextPath)) {
+      try {
+        rawJson = readFileSync(this.legacyPlaintextPath, 'utf-8');
+        migratedFromLegacy = true;
+      } catch {
+        rawJson = null;
+      }
+    }
+
+    if (!rawJson) return;
 
     try {
-      const raw = readFileSync(this.storagePath, 'utf-8');
-      const parsed = JSON.parse(raw) as SerializedVault;
+      const parsed = JSON.parse(rawJson) as SerializedVault;
       if (!Array.isArray(parsed.docs)) return;
 
       this.nextId = parsed.nextId || 1;
@@ -645,6 +671,13 @@ export class NoktirSearchEngine {
             : computeLocalEmbedding(`${rawDoc.title || ''} ${content.slice(0, 8000)}`),
         };
         this.addDocToIndex(doc);
+      }
+
+      if (migratedFromLegacy && this.masterKey) {
+        this.saveToDisk();
+        if (this.legacyPlaintextPath && existsSync(this.legacyPlaintextPath)) {
+          rmSync(this.legacyPlaintextPath, { force: true });
+        }
       }
     } catch {
       // Corrupt vault file falls back to empty state without crashing the browser
@@ -661,8 +694,11 @@ export class NoktirSearchEngine {
       docs: Array.from(this.docs.values()),
     };
 
+    const jsonString = JSON.stringify(payload);
+    const serialized = this.masterKey ? encryptVaultPayload(jsonString, this.masterKey) : jsonString;
+
     const tempPath = `${this.storagePath}.tmp`;
-    writeFileSync(tempPath, JSON.stringify(payload), 'utf-8');
+    writeFileSync(tempPath, serialized, 'utf-8');
     renameSync(tempPath, this.storagePath);
   }
 }

@@ -1,13 +1,44 @@
 {
   "name": "noktir-browser",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Noktir — Zero-Trace, Self-Indexing Private Knowledge Browser",
+  "author": "Soham Chaudhary",
+  "homepage": "https://github.com/soham04010/Noktir#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/soham04010/Noktir.git"
+  },
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc && node scripts/copy-assets.mjs",
     "start": "npm run build && electron .",
     "test:search": "npm run build && node dist/test-search.js",
-    "benchmark": "npm run build && node dist/benchmark.js"
+    "benchmark": "npm run build && node dist/benchmark.js",
+    "dist:win": "npm run build && electron-builder --win"
+  },
+  "build": {
+    "appId": "app.noktir.browser",
+    "productName": "Noktir",
+    "directories": {
+      "output": "dist-installer"
+    },
+    "files": [
+      "dist/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   },
   "keywords": [
     "browser",
@@ -19,10 +50,12 @@
   "license": "MIT",
   "devDependencies": {
     "electron": "^35.0.0",
+    "electron-builder": "^26.18.0",
     "typescript": "^5.7.2"
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
+    "electron-updater": "^6.8.11",
     "linkedom": "^0.18.9"
   }
 }

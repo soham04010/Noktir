@@ -1,4 +1,6 @@
 node_modules/
 dist/
+dist-installer/
+docs/LAUNCH_AND_COMMERCIALIZATION_PLAN.md
 *.log
 .DS_Store

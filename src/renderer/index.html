@@ -12,8 +12,14 @@
     <!-- Row 1: Tab Strip (38px) -->
     <div class="tab-bar">
       <div class="app-mark" title="Noktir Browser">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+          <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#4876b8" stroke-width="1.6" fill="#111622"/>
+          <line x1="12" y1="6.8" x2="7.5" y2="15" stroke="#46bccc" stroke-width="1.3"/>
+          <line x1="12" y1="6.8" x2="16.5" y2="15" stroke="#6eafca" stroke-width="1.3"/>
+          <line x1="7.5" y1="15" x2="16.5" y2="15" stroke="#8098fc" stroke-width="1.3"/>
+          <circle cx="12" cy="6.8" r="2" fill="#34d399"/>
+          <circle cx="7.5" cy="15" r="1.9" fill="#58a6ff"/>
+          <circle cx="16.5" cy="15" r="1.9" fill="#a78bfa"/>
         </svg>
       </div>
 
@@ -118,8 +124,15 @@
     <div id="newtab-center" class="newtab-center">
       <div class="ntp-brand">
         <div class="ntp-logo">
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none">
+            <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#4876b8" stroke-width="1.5" fill="#111622"/>
+            <path d="M16.9 6.2 A6.8 6.8 0 1 0 18.8 12.5" stroke="#5c86cb" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="12" y1="7" x2="7.7" y2="15" stroke="#46bccc" stroke-width="1.3"/>
+            <line x1="12" y1="7" x2="16.3" y2="15" stroke="#6eafca" stroke-width="1.3"/>
+            <line x1="7.7" y1="15" x2="16.3" y2="15" stroke="#8098fc" stroke-width="1.3"/>
+            <circle cx="12" cy="7" r="2" fill="#34d399"/>
+            <circle cx="7.7" cy="15" r="1.9" fill="#58a6ff"/>
+            <circle cx="16.3" cy="15" r="1.9" fill="#a78bfa"/>
           </svg>
         </div>
         <div>
@@ -182,7 +195,7 @@
 
           <div class="search-col">
             <div class="col-head">
-              <span>Private Web (SearXNG)</span>
+              <span id="web-col-title">Private Web Search</span>
               <span id="web-latency" class="col-meta"></span>
             </div>
             <div id="web-results-list" class="results-stack">
@@ -227,8 +240,8 @@
     <label class="menu-field">
       <span>Web Search Engine</span>
       <select id="provider-select">
-        <option value="searxng">Local SearXNG (:18080)</option>
-        <option value="duckduckgo">DuckDuckGo</option>
+        <option value="duckduckgo">Direct Private (DuckDuckGo • No Setup)</option>
+        <option value="searxng">Self-Hosted SearXNG (:18080)</option>
       </select>
     </label>
     <label class="menu-field">

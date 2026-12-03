@@ -20,7 +20,7 @@ export interface NoktirAPI {
   vaultGraph: () => Promise<unknown>;
   vaultGetDoc: (id: number) => Promise<unknown>;
   vaultClear: () => Promise<unknown>;
-  webSearch: (query: string) => Promise<unknown>;
+  webSearch: (query: string, preferSearxng?: boolean) => Promise<unknown>;
   searxngStatus: () => Promise<boolean>;
   onState: (callback: (state: unknown) => void) => () => void;
   onShortcut: (callback: (action: string) => void) => () => void;
@@ -46,7 +46,7 @@ const api: NoktirAPI = {
   vaultGraph: () => ipcRenderer.invoke('noktir:vault-graph'),
   vaultGetDoc: (id) => ipcRenderer.invoke('noktir:vault-get-doc', id),
   vaultClear: () => ipcRenderer.invoke('noktir:vault-clear'),
-  webSearch: (query) => ipcRenderer.invoke('noktir:web-search', query),
+  webSearch: (query, preferSearxng = true) => ipcRenderer.invoke('noktir:web-search', query, preferSearxng),
   searxngStatus: () => ipcRenderer.invoke('noktir:searxng-status'),
   onState: (callback) => {
     const listener = (_event: Electron.IpcRendererEvent, state: unknown) => callback(state);

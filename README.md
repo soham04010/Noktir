@@ -1,11 +1,14 @@
 <div align="center">
 
-# 🌙 Noktir Browser
+<img src="./assets/icon.png" alt="Noktir Emblem" width="88" />
+
+# Noktir Browser
 
 **A Zero-Trace, Self-Indexing Knowledge Browser.**  
 *Built-in Okapi BM25 + Vector RRF Hybrid Search • RAM-Only Ghost Tabs • Network Privacy Firewall • Local Knowledge Graph*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399.svg)](./LICENSE)
+[![CI](https://github.com/soham04010/Noktir/actions/workflows/ci.yml/badge.svg)](https://github.com/soham04010/Noktir/actions/workflows/ci.yml)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6.svg)](https://www.typescriptlang.org/)
 [![Electron](https://img.shields.io/badge/Electron-35-47848f.svg)](https://www.electronjs.org/)
 [![Search: SearXNG](https://img.shields.io/badge/Web%20Search-SearXNG%20Optional-58a6ff.svg)](https://github.com/searxng/searxng)
@@ -13,6 +16,12 @@
 [Features](#-features) • [Architecture](#-architecture) • [Quick Start](#-quick-start) • [Benchmarks](#-benchmarks) • [Privacy Model](#-privacy--threat-model) • [License](#-license)
 
 </div>
+
+<!-- DEMO_SLOT: Once you record your 45s demo GIF/MP4 (see Phase B2), embed it right here:
+<div align="center">
+  <img src="./assets/demo.gif" alt="Noktir Browser Demo" width="820" />
+</div>
+-->
 
 ---
 
@@ -86,8 +95,8 @@ Measured on a 1,000-document HTML corpus (32,390 words, 1,095 unique terms) incl
 
 ### 1. Clone, Install & Run
 ```bash
-git clone https://github.com/<your-username>/noktir-browser.git
-cd noktir-browser
+git clone https://github.com/soham04010/Noktir.git
+cd Noktir
 npm install
 npm start
 ```
@@ -122,15 +131,15 @@ npm run benchmark       # 1,000-document indexing & latency benchmark
 ## 🔒 Privacy & Threat Model
 
 - **Zero Telemetry:** Noktir sends zero analytics, crash reports, or usage pings.
-- **Local-First Storage:** Vault pages, snapshots, and indexes remain strictly on your local filesystem (`app.getPath('userData')/noktir-vault.json`).
+- **Encrypted Local-First Storage:** Vault pages, snapshots, and indexes are encrypted at rest using **AES-256-GCM** (`noktir-vault.enc`) with a 256-bit key protected by your OS keychain via Electron `safeStorage`.
 - **Ghost Session Isolation:** Ghost tabs use unique ephemeral partitions (`noktir-ghost-<id>`) and purge cookies, storage, and cache on close.
-- **Current Limitation:** Local Vault storage is not yet encrypted at rest in v0.1 (`AES-256-GCM` + OS keychain encryption is on the v0.2 roadmap).
+- **Zero-Setup Private Search:** Works out of the box with zero Docker setup (DuckDuckGo private fallback), while optionally supporting self-hosted **Docker SearXNG (`:18080`)**.
 
 ---
 
 ## 🗺 Roadmap
 
-- [ ] **v0.2:** AES-256-GCM Vault encryption at rest + Windows/macOS packaged installers (`electron-builder`)
+- [x] **v0.2:** AES-256-GCM Vault encryption at rest + Windows NSIS installer (`electron-builder`) + zero-Docker web search fallback
 - [ ] **v0.3:** Local PDF, Markdown & GitHub repo ingestion into the Knowledge Graph
 - [ ] **v0.4:** Optional local LLM Q&A over saved Vault snapshots (Ollama) & Markdown/Obsidian export
 - [ ] **v0.5:** End-to-End Encrypted (E2EE) cross-device Vault sync

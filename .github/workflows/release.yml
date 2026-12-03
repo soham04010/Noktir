@@ -1,0 +1,49 @@
+name: Release Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit & encryption tests
+        run: npm run test:search
+
+      - name: Build Windows NSIS installer
+        run: npm run dist:win
+
+      - name: Upload installer artifact (for SignPath.io / inspection)
+        uses: actions/upload-artifact@v4
+        with:
+          name: noktir-windows-installer
+          path: |
+            dist-installer/*.exe
+            dist-installer/*.blockmap
+            dist-installer/latest.yml
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist-installer/*.exe
+            dist-installer/*.blockmap
+            dist-installer/latest.yml
+          generate_release_notes: true

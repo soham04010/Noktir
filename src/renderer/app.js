@@ -350,32 +350,27 @@ async function runWebSearch() {
   const q = vaultSearchInput.value.trim();
   if (!q) return;
 
-  webResultsList.innerHTML = '<div class="empty-note">Searching privately via SearXNG…</div>';
-  const res = await window.noktir.webSearch(q);
-  webLatency.textContent = `${res.elapsedMs} ms`;
-  updateSearxngBadge(res.online);
+  const preferSearxng = providerSelect.value === 'searxng';
+  webResultsList.innerHTML = '<div class="empty-note">Searching privately…</div>';
+  const res = await window.noktir.webSearch(q, preferSearxng);
+  webLatency.textContent = `${res.source.toUpperCase()} • ${res.elapsedMs} ms`;
+  if (res.source === 'searxng') {
+    updateSearxngBadge(res.online);
+  }
 
   webResultsList.innerHTML = '';
 
-  if (!res.online) {
+  if (!res.online || !res.results || res.results.length === 0) {
     const box = document.createElement('div');
     box.className = 'offline-hint-box';
-    box.innerHTML = `
-      <strong>SearXNG (:18080) is offline.</strong><br/>
-      Run <code>docker compose up -d</code> in <code>d:\\PB</code> or open via DuckDuckGo:
-    `;
+    box.innerHTML = 'Direct inline preview was unavailable for this query. Open it privately in a browser tab:';
     const ddgBtn = document.createElement('button');
     ddgBtn.className = 'mini-btn';
-    ddgBtn.style.marginTop = '6px';
+    ddgBtn.style.marginTop = '8px';
     ddgBtn.textContent = `Search "${q}" on DuckDuckGo →`;
     ddgBtn.onclick = () => window.noktir.navigate(q, 'duckduckgo');
     box.appendChild(ddgBtn);
     webResultsList.appendChild(box);
-    return;
-  }
-
-  if (!res.results || res.results.length === 0) {
-    webResultsList.innerHTML = '<div class="empty-note">No web results returned.</div>';
     return;
   }
 
@@ -581,8 +576,15 @@ async function openKnowledgeGraph() {
 }
 
 function updateSearxngBadge(online) {
-  searxngPill.textContent = online ? 'SearXNG :18080 Ready' : 'SearXNG Offline';
-  searxngPill.className = `footer-status ${online ? 'online' : 'offline'}`;
+  if (online) {
+    searxngPill.textContent = 'SearXNG :18080 Ready';
+    searxngPill.className = 'footer-status online';
+    providerSelect.value = 'searxng';
+  } else {
+    searxngPill.textContent = 'Direct Private Search';
+    searxngPill.className = 'footer-status online';
+    providerSelect.value = 'duckduckgo';
+  }
 }
 
 // Window Controls

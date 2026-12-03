@@ -1,9 +1,11 @@
-import { app, BrowserWindow, ipcMain, session, WebContents, WebContentsView } from 'electron';
+import { app, BrowserWindow, ipcMain, safeStorage, session, WebContents, WebContentsView } from 'electron';
+import { autoUpdater } from 'electron-updater';
 import { join } from 'node:path';
 import { buildKnowledgeGraph } from './knowledgeGraph';
 import { attachPrivacyFirewall, BlockedEvent, cleanTrackingUrl } from './privacyFirewall';
 import { NoktirSearchEngine } from './searchEngine';
-import { checkSearxngHealth, queryLocalSearxng } from './searxngClient';
+import { checkSearxngHealth, searchWebPrivate } from './searxngClient';
+import { loadOrCreateMasterKey } from './vaultCrypto';
 
 type TabMode = 'vault' | 'ghost';
 
@@ -319,6 +321,7 @@ function createWindow(): void {
     minHeight: 600,
     frame: false,
     title: 'Noktir Browser',
+    icon: join(__dirname, '..', 'assets', 'icon.png'),
     backgroundColor: '#111318',
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
@@ -508,8 +511,8 @@ function registerIpcHandlers(): void {
     return searchEngine.getStats();
   });
 
-  ipcMain.handle('noktir:web-search', async (_e, query: string) => {
-    return queryLocalSearxng(query);
+  ipcMain.handle('noktir:web-search', async (_e, query: string, preferSearxng = true) => {
+    return searchWebPrivate(query, preferSearxng);
   });
 
   ipcMain.handle('noktir:searxng-status', async () => {
@@ -518,10 +521,25 @@ function registerIpcHandlers(): void {
 }
 
 void app.whenReady().then(() => {
-  const vaultPath = join(app.getPath('userData'), 'noktir-vault.json');
-  searchEngine = new NoktirSearchEngine(vaultPath);
+  const userDataDir = app.getPath('userData');
+  const keyPath = join(userDataDir, 'noktir-vault.key');
+  const encryptedVaultPath = join(userDataDir, 'noktir-vault.enc');
+  const legacyPlaintextPath = join(userDataDir, 'noktir-vault.json');
+
+  const masterKey = loadOrCreateMasterKey(keyPath, safeStorage);
+  searchEngine = new NoktirSearchEngine(encryptedVaultPath, {
+    masterKey,
+    legacyPlaintextPath,
+  });
+
   registerIpcHandlers();
   createWindow();
+
+  if (app.isPackaged && !process.argv.includes('--smoke-test')) {
+    void autoUpdater.checkForUpdatesAndNotify().catch(() => {
+      // Ignore update check failures when offline or before GitHub Releases are published
+    });
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

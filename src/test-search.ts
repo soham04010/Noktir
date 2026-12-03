@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildKnowledgeGraph } from './knowledgeGraph';
 import { cleanTrackingUrl, isTrackerDomain } from './privacyFirewall';
 import { NoktirSearchEngine, parseSearchQuery, sanitizeSnapshotHtml } from './searchEngine';
-import { queryLocalSearxng } from './searxngClient';
+import { queryLocalSearxng, unwrapDuckDuckGoUrl } from './searxngClient';
+import { decryptVaultPayload, encryptVaultPayload, loadOrCreateMasterKey } from './vaultCrypto';
 import { computeLocalEmbedding, cosineSimilarity } from './vectorEngine';
 
 async function runTests(): Promise<void> {
@@ -123,6 +125,41 @@ async function runTests(): Promise<void> {
     const reloaded = new NoktirSearchEngine(vaultFile);
     assert.equal(reloaded.getStats().totalDocs, 3);
     assert.equal(reloaded.search('Raft').length >= 1, true);
+
+    // 4b. AES-256-GCM Vault encryption + tamper rejection + legacy migration checks
+    const key = randomBytes(32);
+    const cipherJson = encryptVaultPayload('{"secret":"noktir"}', key);
+    assert.equal(cipherJson.includes('noktir'), false);
+    assert.equal(decryptVaultPayload(cipherJson, key), '{"secret":"noktir"}');
+
+    const parsedEnv = JSON.parse(cipherJson) as { data: string; v: number; alg: string; iv: string; tag: string };
+    parsedEnv.data = Buffer.from('tampered').toString('base64');
+    assert.throws(() => decryptVaultPayload(JSON.stringify(parsedEnv), key));
+
+    const keyFile = join(tempDir, 'vault.key');
+    const loadedKey1 = loadOrCreateMasterKey(keyFile);
+    const loadedKey2 = loadOrCreateMasterKey(keyFile);
+    assert.equal(loadedKey1.equals(loadedKey2), true);
+
+    const encVaultPath = join(tempDir, 'noktir-vault.enc');
+    const migratedEngine = new NoktirSearchEngine(encVaultPath, {
+      masterKey: loadedKey1,
+      legacyPlaintextPath: vaultFile,
+    });
+    assert.equal(migratedEngine.getStats().totalDocs, 3);
+    assert.equal(existsSync(vaultFile), false);
+    assert.equal(existsSync(encVaultPath), true);
+    assert.equal(readFileSync(encVaultPath, 'utf8').includes('Raft achieves'), false);
+
+    const encReloaded = new NoktirSearchEngine(encVaultPath, { masterKey: loadedKey1 });
+    assert.equal(encReloaded.getStats().totalDocs, 3);
+    assert.equal(encReloaded.search('Raft').length >= 1, true);
+
+    // 4c. Zero-Docker DuckDuckGo redirect unwrapper check
+    const unwrapped = unwrapDuckDuckGoUrl(
+      '//duckduckgo.com/l/?uddg=https%3A%2F%2Fgithub.com%2Fsearxng%2Fsearxng%3Futm_source%3Dddg&rut=123'
+    );
+    assert.equal(unwrapped, 'https://github.com/searxng/searxng');
 
     // 5. Mock local SearXNG JSON API integration check
     const mockServer = createServer((req, res) => {
