@@ -14,7 +14,7 @@
     "start": "npm run build && electron .",
     "test:search": "npm run build && node dist/test-search.js",
     "benchmark": "npm run build && node dist/benchmark.js",
-    "dist:win": "npm run build && electron-builder --win"
+    "dist:win": "npm run build && electron-builder --win --publish never"
   },
   "build": {
     "appId": "app.noktir.browser",
